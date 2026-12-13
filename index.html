@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leon Vasari — Filmography</title>
+<meta name="description" content="The films of Leon Vasari, 1958–1989. A shelf of VHS tapes.">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="lbl box back" href="#" aria-label="Back">BACK / 戻る</a>
+  <div class="logo">
+    <span class="logo-cn">莱昂·瓦萨里</span>
+    <span class="logo-en">LEON VASARI</span>
+  </div>
+  <div class="lbl career">CAREER 1958年〜1989年</div>
+</header>
+
+<nav class="tabs" aria-label="Decades">
+  <div class="tabs-in" id="tabsIn">
+    <div class="tab-ind" id="tabInd" aria-hidden="true"></div>
+    <button class="lbl box tab" data-dec="all">ALL / すべて</button>
+    <button class="lbl box tab" data-dec="1950">1950s</button>
+    <button class="lbl box tab" data-dec="1960">1960s</button>
+    <button class="lbl box tab" data-dec="1970">1970s</button>
+    <button class="lbl box tab" data-dec="1980">1980s</button>
+  </div>
+</nav>
+
+<section class="shelf" id="shelf" aria-label="Filmography shelf">
+  <div class="stage" id="stage"></div>
+</section>
+
+<button class="playring" id="playring" aria-label="Watch the film"><span class="tri"></span></button>
+
+<div class="caption" id="caption" aria-live="polite">
+  <div class="line"><div class="mask"><span class="cap cap-title"></span></div></div>
+  <div class="line"><div class="mask"><span class="cap cap-sub"></span></div></div>
+  <div class="line"><div class="mask"><span class="cap cap-year"></span></div></div>
+</div>
+
+<button class="arrow arrow-l" id="prev" aria-label="Previous film">
+  <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 1 L1 5 L5 9 M1 5 H17"/></svg>
+</button>
+<button class="arrow arrow-r" id="next" aria-label="Next film">
+  <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1 L17 5 L13 9 M17 5 H1"/></svg>
+</button>
+
+<footer class="footer">
+  <div class="lbl">© LEON VASARI. ALL RIGHTS RESERVED.</div>
+  <div class="lbl"><a href="#">FB</a> / <a href="#">TW</a></div>
+</footer>
+
+<div class="grain" aria-hidden="true"></div>
+
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="c-ring"></div>
+  <div class="c-dot"></div>
+  <div class="c-label"><span>OPEN</span><span>開く</span></div>
+</div>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Film detail">
+  <button class="lbl box close" id="close">CLOSE / 閉じる</button>
+  <div class="dlogo">
+    <span class="logo-cn">莱昂·瓦萨里</span>
+    <span class="logo-en">LEON VASARI</span>
+  </div>
+  <div class="dgrid">
+    <div class="dcol">
+      <div class="mask"><div class="dsub lbl"></div></div>
+      <div class="mask"><h1 class="dtitle"></h1></div>
+      <div class="mask"><div class="dmeta lbl"></div></div>
+      <div class="mask"><p class="dsyn"></p></div>
+      <div class="mask"><p class="dcredit"></p></div>
+      <div class="mask"><button class="dwatch">WATCH THE FILM / 映画を見る</button></div>
+    </div>
+    <div class="dposter">
+      <svg class="poster" viewBox="0 0 474 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <filter id="inkf" filterUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1300" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="t"/>
+            <feDisplacementMap in="SourceGraphic" in2="t" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <mask id="inkm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1300">
+            <g filter="url(#inkf)" fill="#ffffff">
+              <circle cx="150" cy="330" r="0"/>
+              <circle cx="340" cy="600" r="0"/>
+              <circle cx="250" cy="120" r="0"/>
+              <circle cx="90" cy="760" r="0"/>
+              <circle cx="400" cy="250" r="0"/>
+              <circle cx="260" cy="860" r="0"/>
+              <circle cx="230" cy="470" r="0"/>
+            </g>
+          </mask>
+          <clipPath id="postclip"><rect x="0" y="0" width="474" height="900"/></clipPath>
+        </defs>
+        <g clip-path="url(#postclip)">
+          <image id="postimg" href="" x="0" y="0" width="474" height="900" preserveAspectRatio="none" mask="url(#inkm)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
