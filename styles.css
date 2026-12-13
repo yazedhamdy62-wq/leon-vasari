@@ -265,3 +265,6 @@ button,a{touch-action:manipulation}
   .tab::before{top:-16px;bottom:-16px}
   .close::before,.scr-close::before{inset:-16px -12px}
 }
+
+/* ---------- build marker ---------- */
+.build{margin-left:10px;font-family:var(--sans);font-weight:500;font-size:9px;letter-spacing:.14em;color:var(--muted)}

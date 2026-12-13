@@ -538,6 +538,7 @@ function closeScreening(){
 
 /* ---------- boot ---------- */
 measure();
+console.log('leon-vasari build ' + (document.documentElement.dataset.build || 'unknown'));
 active = mod(Math.round(s), N);
 setCaption(1);
 updateTab();
