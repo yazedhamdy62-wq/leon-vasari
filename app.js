@@ -142,13 +142,7 @@ function tapeAt(px, py){
   return best || act;
 }
 
-shelf.addEventListener('click', e => {
-  if (suppressClick || isOpen) return;
-  const t = tapeAt(e.clientX, e.clientY);
-  if (!t) return;
-  if (Math.abs(t.r) < 0.5) openDetail();
-  else T = Math.round(T + t.r);
-});
+
 
 /* ---------- caption ---------- */
 function setCaption(dir){
@@ -207,7 +201,7 @@ function setActive(dir){
 }
 
 /* ---------- frame ---------- */
-function frame(now){
+function frameBody(now){
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
 
@@ -263,7 +257,10 @@ function frame(now){
   cx += (mx - cx) * ck;
   cy += (my - cy) * ck;
   cursor.style.transform = 'translate3d(' + (cx - 29).toFixed(2) + 'px,' + (cy - 29).toFixed(2) + 'px,0)';
+}
 
+function frame(now){
+  try { frameBody(now); } catch (err) { /* one bad frame must not freeze the page */ }
   requestAnimationFrame(frame);
 }
 
@@ -298,15 +295,25 @@ addEventListener('pointermove', e => {
   if (!dragging && Math.abs(dx) > 5) dragging = true;
   if (dragging) T = dragT0 - dx / (ws + gap);
 });
-addEventListener('pointerup', () => {
+function tapTape(px, py){
+  if (isOpen || scr) return;
+  const t = tapeAt(px, py);
+  if (!t) return;
+  if (Math.abs(t.r) < 0.5) openDetail();
+  else T = Math.round(T + t.r);
+}
+
+addEventListener('pointerup', e => {
   if (!down) return;
   down = false;
   if (dragging){
     T = Math.round(T);
     dragging = false;
     suppressClick = true;
-    setTimeout(() => { suppressClick = false; }, 80);
+    setTimeout(() => { suppressClick = false; }, 150);
+    return;
   }
+  if (moved <= 6) tapTape(e.clientX, e.clientY);
 });
 
 addEventListener('wheel', e => {
@@ -319,26 +326,49 @@ addEventListener('wheel', e => {
 }, {passive: false});
 
 addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ if (isOpen) closeDetail(); return; }
+  if (e.key === 'Escape'){ if (scr) closeScreening(); else if (isOpen) closeDetail(); return; }
   if (isOpen) return;
   if (e.key === 'ArrowLeft') T = Math.round(T) - 1;
   else if (e.key === 'ArrowRight') T = Math.round(T) + 1;
   else if (e.key === 'Enter' && (!document.activeElement || document.activeElement === document.body)) openDetail();
 });
 
-tabsIn.addEventListener('click', e => {
-  const b = e.target.closest('.tab');
-  if (!b || isOpen) return;
-  const dec = b.dataset.dec;
-  const idx = dec === 'all' ? 0 : FILMS.findIndex(f => String(Math.floor(f.year / 10) * 10) === dec);
-  if (idx < 0) return;
-  T = Math.round(idx + Math.round((s - idx) / N) * N);
-});
+/* every control is handled in one place, on both pointerup and click, so a
+   suppressed click event or a stray overlay cannot leave a control dead */
+let lastActEl = null, lastActAt = 0, downActEl = null;
 
-$('#prev').addEventListener('click', () => { if (!isOpen) T = Math.round(T) - 1; });
-$('#next').addEventListener('click', () => { if (!isOpen) T = Math.round(T) + 1; });
-playring.addEventListener('click', () => { if (!isOpen) openDetail(); });
-$('#close').addEventListener('click', () => { if (isOpen) closeDetail(); });
+function runAction(el){
+  const a = el.dataset.act;
+  if (a === 'tab'){
+    const dec = el.dataset.dec;
+    const idx = dec === 'all' ? 0 : FILMS.findIndex(f => String(Math.floor(f.year / 10) * 10) === dec);
+    if (idx < 0) return;
+    T = Math.round(idx + Math.round((s - idx) / N) * N);
+  } else if (a === 'prev'){ T = Math.round(T) - 1; }
+  else if (a === 'next'){ T = Math.round(T) + 1; }
+  else if (a === 'play'){ openDetail(); }
+  else if (a === 'close'){ closeDetail(); }
+  else if (a === 'watch'){ openScreening(); }
+  else if (a === 'scrclose'){ closeScreening(); }
+  else if (a === 'back'){ if (scr) closeScreening(); else if (isOpen) closeDetail(); }
+}
+
+function onAct(e){
+  const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  if (el.tagName === 'A' && e.type === 'click' && e.cancelable) e.preventDefault();
+  if (e.type === 'pointerup' && downActEl !== el) return;
+  const now = performance.now();
+  if (el === lastActEl && now - lastActAt < 450) return;
+  lastActEl = el; lastActAt = now;
+  runAction(el);
+}
+
+document.addEventListener('pointerdown', e => {
+  downActEl = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+}, true);
+document.addEventListener('pointerup', onAct, true);
+document.addEventListener('click', onAct, true);
 
 addEventListener('resize', () => { measure(); updateTab(); });
 
@@ -384,19 +414,23 @@ function openDetail(){
   detail.style.transformOrigin = (rect.left + rect.width / 2) + 'px ' + (rect.top + rect.height / 2) + 'px';
 
   const fromClip = 'inset(' + rect.top + 'px ' + (W - rect.right) + 'px ' + (VH - rect.bottom) + 'px ' + rect.left + 'px round 3px)';
-  const a0 = detail.animate(
-    [{clipPath: fromClip, transform: 'rotate(-4.5deg)'}, {clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)'}],
-    {duration: REDUCE ? 1 : 1050, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both'}
-  );
-  openAnims.push(a0);
+  try {
+    const a0 = detail.animate(
+      [{clipPath: fromClip, transform: 'rotate(-4.5deg)'}, {clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)'}],
+      {duration: REDUCE ? 1 : 1050, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both'}
+    );
+    openAnims.push(a0);
+  } catch (_){}
 
   detailMasks.forEach((m, i) => {
     const child = m.firstElementChild;
-    const a = child.animate(
-      [{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}],
-      {duration: REDUCE ? 1 : 900, delay: REDUCE ? 0 : 620 + i * 75, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both'}
-    );
-    openAnims.push(a);
+    try {
+      const a = child.animate(
+        [{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}],
+        {duration: REDUCE ? 1 : 900, delay: REDUCE ? 0 : 620 + i * 75, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both'}
+      );
+      openAnims.push(a);
+    } catch (_){}
   });
 
   cancelAnimationFrame(inkRaf);
@@ -419,23 +453,66 @@ function openDetail(){
 
 function closeDetail(){
   if (!isOpen) return;
+  if (scr) closeScreening();
   isOpen = false;
   cancelAnimationFrame(inkRaf);
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    detail.style.visibility = 'hidden';
+    openAnims.forEach(x => { try { x.cancel(); } catch (_){} });
+    openAnims = [];
+    inkCircles.forEach(c => c.setAttribute('r', '0'));
+  };
 
   const rect = coverRect();
   detail.style.transformOrigin = (rect.left + rect.width / 2) + 'px ' + (rect.top + rect.height / 2) + 'px';
   const toClip = 'inset(' + rect.top + 'px ' + (W - rect.right) + 'px ' + (VH - rect.bottom) + 'px ' + rect.left + 'px round 3px)';
-  const a = detail.animate(
-    [{clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)'}, {clipPath: toClip, transform: 'rotate(-4.5deg)'}],
-    {duration: REDUCE ? 1 : 850, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both'}
-  );
-  a.onfinish = () => {
-    detail.style.visibility = 'hidden';
-    openAnims.forEach(x => { try { x.cancel(); } catch (_){} });
-    openAnims = [];
-    try { a.cancel(); } catch (_){}
-    inkCircles.forEach(c => c.setAttribute('r', '0'));
+  const dur = REDUCE ? 1 : 850;
+  let a = null;
+  try {
+    a = detail.animate(
+      [{clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)'}, {clipPath: toClip, transform: 'rotate(-4.5deg)'}],
+      {duration: dur, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both'}
+    );
+    if (a && a.finished) a.finished.then(finish, finish);
+  } catch (_){}
+  setTimeout(finish, dur + 260);
+}
+
+/* ---------- screening ---------- */
+let scr = false, scrRaf = 0;
+const screening = $('#screening'), scrFill = $('#scrFill'), scrCover = $('#scrCover');
+
+function openScreening(){
+  if (!isOpen || scr) return;
+  scr = true;
+  const f = FILMS[mod(Math.round(s), N)];
+  const [sheet, x, y, w, h] = CROP['cover-' + f.id];
+  const [url, SW, SH] = SHEET[sheet];
+  scrCover.style.backgroundImage = 'url("' + url + '")';
+  scrCover.style.backgroundSize = (SW / w * 100) + '% ' + (SH / h * 100) + '%';
+  scrCover.style.backgroundPosition = (x / (SW - w) * 100) + '% ' + (y / (SH - h) * 100) + '%';
+  screening.style.visibility = 'visible';
+  scrFill.style.width = '0%';
+  cancelAnimationFrame(scrRaf);
+  const t0 = performance.now();
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / 8000);
+    scrFill.style.width = (p * 100).toFixed(2) + '%';
+    if (p < 1) scrRaf = requestAnimationFrame(tick);
   };
+  scrRaf = requestAnimationFrame(tick);
+}
+
+function closeScreening(){
+  if (!scr) return;
+  scr = false;
+  cancelAnimationFrame(scrRaf);
+  screening.style.visibility = 'hidden';
+  scrFill.style.width = '0%';
 }
 
 /* ---------- boot ---------- */

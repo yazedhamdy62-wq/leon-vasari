@@ -11,7 +11,7 @@
 <body>
 
 <header class="topbar">
-  <a class="lbl box back" href="#" aria-label="Back">BACK / 戻る</a>
+  <a class="lbl box back" href="#" data-act="back" aria-label="Back">BACK / 戻る</a>
   <div class="logo">
     <span class="logo-cn">莱昂·瓦萨里</span>
     <span class="logo-en">LEON VASARI</span>
@@ -22,11 +22,11 @@
 <nav class="tabs" aria-label="Decades">
   <div class="tabs-in" id="tabsIn">
     <div class="tab-ind" id="tabInd" aria-hidden="true"></div>
-    <button class="lbl box tab" data-dec="all">ALL / すべて</button>
-    <button class="lbl box tab" data-dec="1950">1950s</button>
-    <button class="lbl box tab" data-dec="1960">1960s</button>
-    <button class="lbl box tab" data-dec="1970">1970s</button>
-    <button class="lbl box tab" data-dec="1980">1980s</button>
+    <button class="lbl box tab" data-act="tab" data-dec="all">ALL / すべて</button>
+    <button class="lbl box tab" data-act="tab" data-dec="1950">1950s</button>
+    <button class="lbl box tab" data-act="tab" data-dec="1960">1960s</button>
+    <button class="lbl box tab" data-act="tab" data-dec="1970">1970s</button>
+    <button class="lbl box tab" data-act="tab" data-dec="1980">1980s</button>
   </div>
 </nav>
 
@@ -34,7 +34,7 @@
   <div class="stage" id="stage"></div>
 </section>
 
-<button class="playring" id="playring" aria-label="Watch the film"><span class="tri"></span></button>
+<button class="playring" id="playring" data-act="play" aria-label="Watch the film"><span class="tri"></span></button>
 
 <div class="caption" id="caption" aria-live="polite">
   <div class="line"><div class="mask"><span class="cap cap-title"></span></div></div>
@@ -42,10 +42,10 @@
   <div class="line"><div class="mask"><span class="cap cap-year"></span></div></div>
 </div>
 
-<button class="arrow arrow-l" id="prev" aria-label="Previous film">
+<button class="arrow arrow-l" id="prev" data-act="prev" aria-label="Previous film">
   <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 1 L1 5 L5 9 M1 5 H17"/></svg>
 </button>
-<button class="arrow arrow-r" id="next" aria-label="Next film">
+<button class="arrow arrow-r" id="next" data-act="next" aria-label="Next film">
   <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1 L17 5 L13 9 M17 5 H1"/></svg>
 </button>
 
@@ -63,7 +63,7 @@
 </div>
 
 <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Film detail">
-  <button class="lbl box close" id="close">CLOSE / 閉じる</button>
+  <button class="lbl box close" id="close" data-act="close">CLOSE / 閉じる</button>
   <div class="dlogo">
     <span class="logo-cn">莱昂·瓦萨里</span>
     <span class="logo-en">LEON VASARI</span>
@@ -75,7 +75,7 @@
       <div class="mask"><div class="dmeta lbl"></div></div>
       <div class="mask"><p class="dsyn"></p></div>
       <div class="mask"><p class="dcredit"></p></div>
-      <div class="mask"><button class="dwatch">WATCH THE FILM / 映画を見る</button></div>
+      <div class="mask"><button class="dwatch" data-act="watch">WATCH THE FILM / 映画を見る</button></div>
     </div>
     <div class="dposter">
       <svg class="poster" viewBox="0 0 474 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -102,6 +102,14 @@
         </g>
       </svg>
     </div>
+  </div>
+</div>
+
+<div class="screening" id="screening" role="dialog" aria-modal="true" aria-label="Screening">
+  <button class="lbl box scr-close" id="scrClose" data-act="scrclose">CLOSE / 閉じる</button>
+  <div class="scr-inner">
+    <div class="scr-cover" id="scrCover"></div>
+    <div class="scr-bar"><div class="scr-fill" id="scrFill"></div></div>
   </div>
 </div>
 
