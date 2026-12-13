@@ -370,6 +370,27 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointerup', onAct, true);
 document.addEventListener('click', onAct, true);
 
+/* touch fallback: some mobile engines deliver neither pointerup nor click
+   reliably; a tap that stays put fires the action from touchend instead */
+let touchActEl = null, touchX = 0, touchY = 0;
+document.addEventListener('touchstart', e => {
+  const t = e.touches && e.touches[0];
+  touchX = t ? t.clientX : 0; touchY = t ? t.clientY : 0;
+  touchActEl = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+}, {passive: true, capture: true});
+document.addEventListener('touchend', e => {
+  const el = touchActEl;
+  touchActEl = null;
+  if (!el) return;
+  const t = (e.changedTouches && e.changedTouches[0]) || null;
+  if (t && (Math.abs(t.clientX - touchX) > 14 || Math.abs(t.clientY - touchY) > 14)) return;
+  const now = performance.now();
+  if (el === lastActEl && now - lastActAt < 700) return;
+  lastActEl = el; lastActAt = now;
+  if (el.tagName === 'A' && e.cancelable) e.preventDefault();
+  runAction(el);
+}, {passive: true, capture: true});
+
 addEventListener('resize', () => { measure(); updateTab(); });
 
 /* ---------- detail ---------- */
